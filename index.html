@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agencia de Seguros — Panel de Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #10b981;
+    --accent3: #f59e0b;
+    --accent4: #ef4444;
+    --accent5: #8b5cf6;
+    --text: #f0f4ff;
+    --text2: #8899bb;
+    --text3: #4a5a7a;
+    --fase1: #ef4444;
+    --fase2: #f59e0b;
+    --fase3: #10b981;
+    --fase4: #8b5cf6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* GRID BG */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d1526 0%, #111827 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    gap: 16px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent5));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--text2);
+    font-weight: 300;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .hstat {
+    text-align: center;
+  }
+
+  .hstat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .hstat-label {
+    font-size: 10px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 2px;
+  }
+
+  .hstat-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--border);
+  }
+
+  /* PROGRESS BAR GLOBAL */
+  .global-progress {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+  }
+
+  .gp-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .gp-label {
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .gp-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .gp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .gp-pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+  }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  .sidebar-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  .sidebar-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+
+  /* TEAM MEMBERS */
+  .team-member {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+
+  .team-member:hover { background: var(--surface2); }
+  .team-member.active {
+    background: rgba(59,130,246,0.1);
+    border-color: rgba(59,130,246,0.3);
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+  }
+
+  .member-info { flex: 1; min-width: 0; }
+
+  .member-name {
+    font-weight: 500;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .member-role {
+    font-size: 11px;
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .member-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(59,130,246,0.15);
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+
+  /* FASE FILTER */
+  .fase-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    width: 100%;
+    background: none;
+    color: var(--text);
+    text-align: left;
+    margin-bottom: 4px;
+  }
+
+  .fase-btn:hover { background: var(--surface2); }
+  .fase-btn.active { background: var(--surface2); border-color: var(--border); }
+
+  .fase-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .fase-btn-label { font-size: 13px; font-weight: 500; flex: 1; }
+  .fase-btn-count {
+    font-size: 11px;
+    color: var(--text2);
+    background: var(--border);
+    padding: 1px 6px;
+    border-radius: 99px;
+  }
+
+  /* MINI PROGRESS */
+  .mini-progress { margin-top: 4px; }
+  .mini-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .mini-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+
+  /* CONTENT AREA */
+  .content { display: flex; flex-direction: column; gap: 20px; }
+
+  /* ADD TASK BAR */
+  .add-task-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .add-task-bar input, .add-task-bar select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 8px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .add-task-bar input:focus, .add-task-bar select:focus {
+    border-color: var(--accent);
+  }
+
+  .add-task-bar input { flex: 1; }
+
+  .add-task-bar select option { background: var(--surface); }
+
+  .btn-add {
+    background: linear-gradient(135deg, var(--accent), #2563eb);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  /* FASE BLOCK */
+  .fase-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .fase-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .fase-header:hover { background: var(--surface2); }
+
+  .fase-color-bar {
+    width: 4px;
+    height: 28px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .fase-info { flex: 1; }
+
+  .fase-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fase-subtitle {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 1px;
+  }
+
+  .fase-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .fase-pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .fase-count {
+    font-size: 11px;
+    color: var(--text2);
+    text-align: right;
+  }
+
+  .fase-toggle {
+    font-size: 18px;
+    color: var(--text2);
+    transition: transform 0.2s;
+  }
+
+  .fase-toggle.open { transform: rotate(180deg); }
+
+  /* PHASE PROGRESS BAR */
+  .fase-progress {
+    height: 3px;
+    background: var(--border);
+    position: relative;
+  }
+
+  .fase-progress-fill {
+    height: 100%;
+    transition: width 0.5s ease;
+  }
+
+  /* TASKS LIST */
+  .tasks-list { padding: 8px; }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+
+  .task-item:hover {
+    background: var(--surface2);
+    border-color: var(--border);
+  }
+
+  .task-item.done .task-text {
+    text-decoration: line-through;
+    color: var(--text3);
+  }
+
+  .task-check {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .task-check:hover { border-color: var(--accent); }
+  .task-item.done .task-check {
+    background: var(--accent2);
+    border-color: var(--accent2);
+  }
+
+  .task-check-icon { font-size: 11px; color: white; display: none; }
+  .task-item.done .task-check-icon { display: block; }
+
+  .task-body { flex: 1; min-width: 0; }
+
+  .task-text {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .task-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+
+  .task-assignee {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .task-assignee-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+  }
+
+  .task-priority {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .priority-alta { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .priority-media { background: rgba(245,158,11,0.15); color: #f59e0b; }
+  .priority-baja { background: rgba(16,185,129,0.15); color: #10b981; }
+
+  .task-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .task-item:hover .task-actions { opacity: 1; }
+
+  .btn-icon {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: var(--surface);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    color: var(--text2);
+  }
+
+  .btn-icon:hover { background: var(--border); color: var(--text); }
+  .btn-icon.delete:hover { background: rgba(239,68,68,0.2); color: #ef4444; }
+
+  /* ASSIGN DROPDOWN */
+  .assign-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 3px 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .assign-select option { background: var(--surface); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    width: 480px;
+    max-width: 95vw;
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 20px;
+  }
+
+  .form-group { margin-bottom: 14px; }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus { border-color: var(--accent); }
+  .form-input option { background: var(--surface); }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    justify-content: flex-end;
+  }
+
+  .btn-cancel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { background: var(--border); color: var(--text); }
+
+  .btn-save {
+    background: linear-gradient(135deg, var(--accent), #2563eb);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-save:hover { opacity: 0.9; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 32px;
+    color: var(--text2);
+    font-size: 13px;
+  }
+
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--accent2);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--accent2);
+    font-weight: 500;
+    z-index: 9999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .header-stats { display: none; }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">🛡️</div>
+        <div>
+          <div class="logo-text">Mi Agencia Seguros</div>
+          <div class="logo-sub">Utah, USA — Panel de Control</div>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="hstat">
+          <div class="hstat-num" id="stat-total">0</div>
+          <div class="hstat-label">Total Tareas</div>
+        </div>
+        <div class="hstat-divider"></div>
+        <div class="hstat">
+          <div class="hstat-num" id="stat-done" style="color:var(--accent2)">0</div>
+          <div class="hstat-label">Completadas</div>
+        </div>
+        <div class="hstat-divider"></div>
+        <div class="hstat">
+          <div class="hstat-num" id="stat-pending" style="color:var(--accent3)">0</div>
+          <div class="hstat-label">Pendientes</div>
+        </div>
+        <div class="hstat-divider"></div>
+        <div class="hstat">
+          <div class="hstat-num" id="stat-pct" style="color:var(--accent5)">0%</div>
+          <div class="hstat-label">Progreso</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- GLOBAL PROGRESS -->
+  <div class="global-progress">
+    <div class="gp-inner">
+      <span class="gp-label">Progreso General del Plan</span>
+      <div class="gp-bar">
+        <div class="gp-fill" id="global-fill" style="width:0%"></div>
+      </div>
+      <span class="gp-pct" id="global-pct">0%</span>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <!-- TEAM -->
+      <div class="sidebar-section">
+        <div class="sidebar-title">Equipo</div>
+        <div id="team-list"></div>
+      </div>
+
+      <!-- FASES FILTER -->
+      <div class="sidebar-section">
+        <div class="sidebar-title">Fases del Plan</div>
+        <div id="fase-filter"></div>
+      </div>
+
+      <!-- QUICK STATS -->
+      <div class="sidebar-section">
+        <div class="sidebar-title">Por Prioridad</div>
+        <div style="display:flex;flex-direction:column;gap:8px;" id="priority-stats"></div>
+      </div>
+
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+      <!-- ADD TASK -->
+      <div class="add-task-bar">
+        <input type="text" id="new-task-input" placeholder="Nueva tarea... (Enter para agregar)" />
+        <select id="new-task-fase">
+          <option value="">Fase...</option>
+        </select>
+        <select id="new-task-assignee">
+          <option value="">Asignar a...</option>
+        </select>
+        <select id="new-task-priority">
+          <option value="media">Media</option>
+          <option value="alta">Alta</option>
+          <option value="baja">Baja</option>
+        </select>
+        <button class="btn-add" onclick="addTask()">+ Agregar</button>
+      </div>
+
+      <!-- FASES -->
+      <div id="fases-container"></div>
+
+    </main>
+  </div>
+
+  <!-- MODAL EDITAR -->
+  <div class="modal-overlay" id="modal" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-title">✏️ Editar Tarea</div>
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <input type="text" class="form-input" id="edit-text" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Asignado a</label>
+        <select class="form-input" id="edit-assignee"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fase</label>
+        <select class="form-input" id="edit-fase"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prioridad</label>
+        <select class="form-input" id="edit-priority">
+          <option value="alta">Alta 🔴</option>
+          <option value="media">Media 🟡</option>
+          <option value="baja">Baja 🟢</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="document.getElementById('modal').classList.remove('open')">Cancelar</button>
+        <button class="btn-save" onclick="saveEdit()">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">✅ <span id="toast-msg"></span></div>
+
+</div>
+
+<script>
+const TEAM = [
+  { id: 'yo',       name: 'Tú (Director)',    role: 'Director General',          color: '#3b82f6', emoji: '👨‍💼' },
+  { id: 'esposa',   name: 'Tu Esposa',         role: 'Agente Principal',           color: '#10b981', emoji: '👩‍💼' },
+  { id: 'persona1', name: 'Persona 1',          role: 'Ejecutiva de Desarrollo',    color: '#f59e0b', emoji: '💼' },
+  { id: 'persona2', name: 'Persona 2',          role: 'Coordinadora de Operaciones',color: '#8b5cf6', emoji: '📋' },
+  { id: 'mama',     name: 'Tu Mamá',            role: 'Captadora Senior',           color: '#ef4444', emoji: '🤝' },
+  { id: 'socio',    name: 'Tu Socio',           role: 'Captador + Finanzas',        color: '#06b6d4', emoji: '📊' },
+  { id: 'todos',    name: 'Todo el Equipo',     role: 'Tarea grupal',               color: '#6b7280', emoji: '👥' },
+];
+
+const FASES = [
+  { id: 'f1', name: 'FASE 1 — Fundamentos', subtitle: 'Semanas 1-2 · Legal y herramientas', color: '#ef4444' },
+  { id: 'f2', name: 'FASE 2 — Primeras Ventas', subtitle: 'Semanas 3-4 · Mercado caliente y leads', color: '#f59e0b' },
+  { id: 'f3', name: 'FASE 3 — Presencia Digital', subtitle: 'Semanas 3-5 · Redes y publicidad', color: '#10b981' },
+  { id: 'f4', name: 'FASE 4 — Expansión', subtitle: 'Mes 2-3 · Licencias, alianzas y web', color: '#8b5cf6' },
+];
+
+const INITIAL_TASKS = [
+  // FASE 1
+  { id: 1, text: 'Verificar que la LLC está activa y en buen estado en Utah', fase: 'f1', assignee: 'yo', priority: 'alta', done: false },
+  { id: 2, text: 'Abrir cuenta bancaria de negocio a nombre de la LLC', fase: 'f1', assignee: 'yo', priority: 'alta', done: false },
+  { id: 3, text: 'Redactar contratos escritos con cada miembro del equipo', fase: 'f1', assignee: 'yo', priority: 'alta', done: false },
+  { id: 4, text: 'Definir estructura de comisiones antes de la primera venta', fase: 'f1', assignee: 'yo', priority: 'alta', done: false },
+  { id: 5, text: 'Iniciar proceso de licencias en estados adicionales (donde están los leads fríos)', fase: 'f1', assignee: 'esposa', priority: 'alta', done: false },
+  { id: 6, text: 'Reunión de arranque con todo el equipo (1 hora)', fase: 'f1', assignee: 'todos', priority: 'alta', done: false },
+  { id: 7, text: 'Cada persona conoce su rol exacto y metas semanales', fase: 'f1', assignee: 'yo', priority: 'alta', done: false },
+  { id: 8, text: 'Definir regla de asignación de leads (quién recibe qué)', fase: 'f1', assignee: 'yo', priority: 'media', done: false },
+  { id: 9, text: 'Crear grupo de WhatsApp del equipo con reglas claras', fase: 'f1', assignee: 'yo', priority: 'media', done: false },
+  { id: 10, text: 'Instalar y configurar WhatsApp Business (tu esposa y Persona 1)', fase: 'f1', assignee: 'persona1', priority: 'alta', done: false },
+  { id: 11, text: 'Crear cuenta HubSpot gratis y configurar pipeline de ventas', fase: 'f1', assignee: 'persona2', priority: 'alta', done: false },
+  { id: 12, text: 'Configurar etapas en HubSpot: Prospecto → Cita → Propuesta → Cerrado', fase: 'f1', assignee: 'persona2', priority: 'alta', done: false },
+  { id: 13, text: 'Crear cuenta en Canva para contenido visual', fase: 'f1', assignee: 'persona2', priority: 'media', done: false },
+  { id: 14, text: 'Crear perfil de Google Business (nombre, fotos, descripción)', fase: 'f1', assignee: 'persona2', priority: 'alta', done: false },
+  { id: 15, text: 'Configurar Calendly para agendar citas sin ir y venir de mensajes', fase: 'f1', assignee: 'persona2', priority: 'media', done: false },
+  // FASE 2
+  { id: 16, text: 'Cada agente hace su lista de 100 contactos personales', fase: 'f2', assignee: 'todos', priority: 'alta', done: false },
+  { id: 17, text: 'Contactar lista con el guión de mercado caliente en español', fase: 'f2', assignee: 'todos', priority: 'alta', done: false },
+  { id: 18, text: 'Meta: 50 conversaciones iniciadas entre el equipo esta semana', fase: 'f2', assignee: 'todos', priority: 'alta', done: false },
+  { id: 19, text: 'Meta: 10 citas agendadas en la primera semana', fase: 'f2', assignee: 'persona1', priority: 'alta', done: false },
+  { id: 20, text: 'Exportar y limpiar la lista de leads fríos del otro negocio', fase: 'f2', assignee: 'persona2', priority: 'alta', done: false },
+  { id: 21, text: 'Cargar toda la lista de leads fríos en HubSpot', fase: 'f2', assignee: 'persona2', priority: 'alta', done: false },
+  { id: 22, text: 'Persona 1 contacta leads fríos con guión de reconexión', fase: 'f2', assignee: 'persona1', priority: 'alta', done: false },
+  { id: 23, text: 'Etiquetar cada lead en HubSpot según su respuesta', fase: 'f2', assignee: 'persona1', priority: 'media', done: false },
+  { id: 24, text: 'Meta: 5 cierres de la lista de leads fríos en el primer mes', fase: 'f2', assignee: 'esposa', priority: 'alta', done: false },
+  { id: 25, text: 'Tu esposa realiza mínimo 3 citas por día', fase: 'f2', assignee: 'esposa', priority: 'alta', done: false },
+  { id: 26, text: 'Persona 2 registra cada cita y resultado en HubSpot el mismo día', fase: 'f2', assignee: 'persona2', priority: 'media', done: false },
+  // FASE 3
+  { id: 27, text: 'Crear página de Facebook Business con nombre de la LLC', fase: 'f3', assignee: 'persona2', priority: 'alta', done: false },
+  { id: 28, text: 'Crear perfil de Instagram Business', fase: 'f3', assignee: 'persona2', priority: 'alta', done: false },
+  { id: 29, text: 'Optimizar LinkedIn de tu esposa como agente principal', fase: 'f3', assignee: 'esposa', priority: 'media', done: false },
+  { id: 30, text: 'Sesión de fotos profesional del equipo', fase: 'f3', assignee: 'todos', priority: 'media', done: false },
+  { id: 31, text: 'Crear calendario de contenido semanal (6 posts/semana)', fase: 'f3', assignee: 'persona2', priority: 'media', done: false },
+  { id: 32, text: 'Crear cuenta de Facebook Ads Manager', fase: 'f3', assignee: 'yo', priority: 'alta', done: false },
+  { id: 33, text: 'Diseñar primer anuncio en español para Utah (Canva)', fase: 'f3', assignee: 'persona2', priority: 'alta', done: false },
+  { id: 34, text: 'Configurar anuncio: segmentación hispanos Utah 25-55 años, $10/día', fase: 'f3', assignee: 'yo', priority: 'alta', done: false },
+  { id: 35, text: 'Conectar Facebook Lead Ads con HubSpot via Zapier', fase: 'f3', assignee: 'persona2', priority: 'alta', done: false },
+  { id: 36, text: 'Persona 1 contacta cada lead nuevo en menos de 1 hora', fase: 'f3', assignee: 'persona1', priority: 'alta', done: false },
+  { id: 37, text: 'Persona 2 entrega reporte semanal de métricas cada viernes', fase: 'f3', assignee: 'persona2', priority: 'media', done: false },
+  // FASE 4
+  { id: 38, text: 'Identificar en qué estados están los leads fríos', fase: 'f4', assignee: 'yo', priority: 'alta', done: false },
+  { id: 39, text: 'Verificar requisitos de licencia por reciprocidad en esos estados', fase: 'f4', assignee: 'esposa', priority: 'alta', done: false },
+  { id: 40, text: 'Iniciar proceso de licencia en los 2 estados prioritarios', fase: 'f4', assignee: 'esposa', priority: 'alta', done: false },
+  { id: 41, text: 'Identificar 5 contadores o asesores financieros para alianza', fase: 'f4', assignee: 'socio', priority: 'media', done: false },
+  { id: 42, text: 'Identificar 3 clínicas o médicos en comunidad hispana Utah', fase: 'f4', assignee: 'mama', priority: 'media', done: false },
+  { id: 43, text: 'Identificar 3 agentes de bienes raíces activos para alianza', fase: 'f4', assignee: 'socio', priority: 'media', done: false },
+  { id: 44, text: 'Reunión con gerente de ventas de cada aseguradora', fase: 'f4', assignee: 'yo', priority: 'media', done: false },
+  { id: 45, text: 'Implementar proceso formal de referidos post-cierre', fase: 'f4', assignee: 'todos', priority: 'media', done: false },
+  { id: 46, text: 'Comprar dominio para la LLC (GoDaddy o Namecheap ~$12/año)', fase: 'f4', assignee: 'yo', priority: 'baja', done: false },
+  { id: 47, text: 'Construir sitio web básico en Wix o WordPress', fase: 'f4', assignee: 'persona2', priority: 'baja', done: false },
+  { id: 48, text: 'Conectar formulario de cotización web con HubSpot', fase: 'f4', assignee: 'persona2', priority: 'baja', done: false },
+];
+
+let tasks = JSON.parse(localStorage.getItem('agencia_tasks') || 'null') || INITIAL_TASKS;
+let nextId = Math.max(...tasks.map(t => t.id)) + 1;
+let filterMember = 'all';
+let filterFase = 'all';
+let editingId = null;
+let collapsedFases = new Set();
+
+function save() {
+  localStorage.setItem('agencia_tasks', JSON.stringify(tasks));
+}
+
+function getMember(id) { return TEAM.find(m => m.id === id) || TEAM[TEAM.length-1]; }
+function getFase(id) { return FASES.find(f => f.id === id); }
+
+function getFilteredTasks() {
+  return tasks.filter(t => {
+    const memberOk = filterMember === 'all' || t.assignee === filterMember;
+    const faseOk = filterFase === 'all' || t.fase === filterFase;
+    return memberOk && faseOk;
+  });
+}
+
+function renderAll() {
+  renderStats();
+  renderTeam();
+  renderFaseFilter();
+  renderPriorityStats();
+  renderFases();
+  populateSelects();
+}
+
+function renderStats() {
+  const filtered = getFilteredTasks();
+  const total = filtered.length;
+  const done = filtered.filter(t => t.done).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+
+  document.getElementById('stat-total').textContent = tasks.length;
+  document.getElementById('stat-done').textContent = tasks.filter(t=>t.done).length;
+  document.getElementById('stat-pending').textContent = tasks.filter(t=>!t.done).length;
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('global-fill').style.width = pct + '%';
+  document.getElementById('global-pct').textContent = pct + '%';
+}
+
+function renderTeam() {
+  const el = document.getElementById('team-list');
+  el.innerHTML = '';
+
+  const allBtn = document.createElement('div');
+  allBtn.className = 'team-member' + (filterMember === 'all' ? ' active' : '');
+  allBtn.innerHTML = `<div class="avatar" style="background:rgba(107,114,128,0.2);color:#9ca3af">👥</div>
+    <div class="member-info"><div class="member-name">Todos</div><div class="member-role">Ver todas las tareas</div></div>
+    <div class="member-badge">${tasks.length}</div>`;
+  allBtn.onclick = () => { filterMember = 'all'; renderAll(); };
+  el.appendChild(allBtn);
+
+  TEAM.forEach(m => {
+    const memberTasks = tasks.filter(t => t.assignee === m.id);
+    if (memberTasks.length === 0 && m.id !== 'todos') return;
+    const done = memberTasks.filter(t => t.done).length;
+    const div = document.createElement('div');
+    div.className = 'team-member' + (filterMember === m.id ? ' active' : '');
+    div.innerHTML = `
+      <div class="avatar" style="background:${m.color}22;color:${m.color}">${m.emoji}</div>
+      <div class="member-info">
+        <div class="member-name">${m.name}</div>
+        <div class="member-role">${m.role}</div>
+        <div class="mini-progress">
+          <div style="font-size:10px;color:var(--text3)">${done}/${memberTasks.length} completadas</div>
+          <div class="mini-bar"><div class="mini-fill" style="width:${memberTasks.length?Math.round(done/memberTasks.length*100):0}%;background:${m.color}"></div></div>
+        </div>
+      </div>
+      <div class="member-badge">${memberTasks.length}</div>`;
+    div.onclick = () => { filterMember = m.id; renderAll(); };
+    el.appendChild(div);
+  });
+}
+
+function renderFaseFilter() {
+  const el = document.getElementById('fase-filter');
+  el.innerHTML = '';
+
+  const allBtn = document.createElement('button');
+  allBtn.className = 'fase-btn' + (filterFase === 'all' ? ' active' : '');
+  allBtn.innerHTML = `<div class="fase-dot" style="background:#6b7280"></div><span class="fase-btn-label">Todas las fases</span><span class="fase-btn-count">${tasks.length}</span>`;
+  allBtn.onclick = () => { filterFase = 'all'; renderAll(); };
+  el.appendChild(allBtn);
+
+  FASES.forEach(f => {
+    const ft = tasks.filter(t => t.fase === f.id);
+    const btn = document.createElement('button');
+    btn.className = 'fase-btn' + (filterFase === f.id ? ' active' : '');
+    btn.innerHTML = `<div class="fase-dot" style="background:${f.color}"></div><span class="fase-btn-label">${f.name.split('—')[0].trim()}</span><span class="fase-btn-count">${ft.length}</span>`;
+    btn.onclick = () => { filterFase = f.id; renderAll(); };
+    el.appendChild(btn);
+  });
+}
+
+function renderPriorityStats() {
+  const el = document.getElementById('priority-stats');
+  const priorities = [
+    { key: 'alta', label: 'Alta', color: '#ef4444' },
+    { key: 'media', label: 'Media', color: '#f59e0b' },
+    { key: 'baja', label: 'Baja', color: '#10b981' },
+  ];
+  el.innerHTML = priorities.map(p => {
+    const total = tasks.filter(t => t.priority === p.key).length;
+    const done = tasks.filter(t => t.priority === p.key && t.done).length;
+    const pct = total ? Math.round(done/total*100) : 0;
+    return `<div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:12px;font-weight:500;color:${p.color}">${p.label}</span>
+        <span style="font-size:11px;color:var(--text2)">${done}/${total}</span>
+      </div>
+      <div class="mini-bar"><div class="mini-fill" style="width:${pct}%;background:${p.color}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderFases() {
+  const container = document.getElementById('fases-container');
+  container.innerHTML = '';
+
+  FASES.forEach(fase => {
+    const faseTasks = getFilteredTasks().filter(t => t.fase === fase.id);
+    if (faseTasks.length === 0 && filterFase !== 'all' && filterFase !== fase.id) return;
+
+    const done = faseTasks.filter(t => t.done).length;
+    const total = faseTasks.length;
+    const pct = total ? Math.round(done/total*100) : 0;
+    const isCollapsed = collapsedFases.has(fase.id);
+
+    const block = document.createElement('div');
+    block.className = 'fase-block';
+
+    block.innerHTML = `
+      <div class="fase-header" onclick="toggleFase('${fase.id}')">
+        <div class="fase-color-bar" style="background:${fase.color}"></div>
+        <div class="fase-info">
+          <div class="fase-name" style="color:${fase.color}">
+            ${fase.name}
+          </div>
+          <div class="fase-subtitle">${fase.subtitle}</div>
+        </div>
+        <div class="fase-stats">
+          <div>
+            <div class="fase-pct" style="color:${fase.color}">${pct}%</div>
+            <div class="fase-count">${done}/${total} tareas</div>
+          </div>
+          <div class="fase-toggle ${isCollapsed ? '' : 'open'}">▾</div>
+        </div>
+      </div>
+      <div class="fase-progress">
+        <div class="fase-progress-fill" style="width:${pct}%;background:${fase.color}"></div>
+      </div>
+      <div class="tasks-list" id="tasks-${fase.id}" style="${isCollapsed ? 'display:none' : ''}">
+        ${faseTasks.length === 0 ? '<div class="empty-state"><div class="empty-icon">📭</div>No hay tareas aquí</div>' :
+          faseTasks.map(t => renderTask(t)).join('')}
+      </div>`;
+
+    container.appendChild(block);
+  });
+}
+
+function renderTask(t) {
+  const member = getMember(t.assignee);
+  return `
+    <div class="task-item ${t.done ? 'done' : ''}" id="task-${t.id}">
+      <div class="task-check" onclick="toggleTask(${t.id}, event)">
+        <span class="task-check-icon">✓</span>
+      </div>
+      <div class="task-body">
+        <div class="task-text">${t.text}</div>
+        <div class="task-meta">
+          <div class="task-assignee">
+            <div class="task-assignee-dot" style="background:${member.color}"></div>
+            ${member.name}
+          </div>
+          <span class="task-priority priority-${t.priority}">${t.priority}</span>
+          <select class="assign-select" onchange="reassign(${t.id}, this.value)" onclick="event.stopPropagation()">
+            ${TEAM.map(m => `<option value="${m.id}" ${m.id === t.assignee ? 'selected' : ''}>${m.emoji} ${m.name}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="btn-icon" onclick="openEdit(${t.id}, event)" title="Editar">✏️</button>
+        <button class="btn-icon delete" onclick="deleteTask(${t.id}, event)" title="Eliminar">🗑️</button>
+      </div>
+    </div>`;
+}
+
+function toggleFase(id) {
+  if (collapsedFases.has(id)) collapsedFases.delete(id);
+  else collapsedFases.add(id);
+  renderAll();
+}
+
+function toggleTask(id, e) {
+  e.stopPropagation();
+  const t = tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; save(); renderAll(); showToast(t.done ? 'Tarea completada ✅' : 'Tarea reabierta'); }
+}
+
+function reassign(id, memberId) {
+  const t = tasks.find(t => t.id === id);
+  if (t) { t.assignee = memberId; save(); renderAll(); showToast('Tarea reasignada a ' + getMember(memberId).name); }
+}
+
+function deleteTask(id, e) {
+  e.stopPropagation();
+  if (confirm('¿Eliminar esta tarea?')) {
+    tasks = tasks.filter(t => t.id !== id);
+    save(); renderAll(); showToast('Tarea eliminada');
+  }
+}
+
+function addTask() {
+  const text = document.getElementById('new-task-input').value.trim();
+  const fase = document.getElementById('new-task-fase').value;
+  const assignee = document.getElementById('new-task-assignee').value;
+  const priority = document.getElementById('new-task-priority').value;
+  if (!text) { showToast('Escribe una descripción primero'); return; }
+  if (!fase) { showToast('Selecciona una fase'); return; }
+  tasks.push({ id: nextId++, text, fase, assignee: assignee || 'todos', priority, done: false });
+  save(); renderAll();
+  document.getElementById('new-task-input').value = '';
+  showToast('Tarea agregada correctamente');
+}
+
+document.getElementById('new-task-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTask();
+});
+
+function openEdit(id, e) {
+  e.stopPropagation();
+  editingId = id;
+  const t = tasks.find(t => t.id === id);
+  document.getElementById('edit-text').value = t.text;
+  document.getElementById('edit-assignee').value = t.assignee;
+  document.getElementById('edit-fase').value = t.fase;
+  document.getElementById('edit-priority').value = t.priority;
+  document.getElementById('modal').classList.add('open');
+}
+
+function saveEdit() {
+  const t = tasks.find(t => t.id === editingId);
+  if (t) {
+    t.text = document.getElementById('edit-text').value;
+    t.assignee = document.getElementById('edit-assignee').value;
+    t.fase = document.getElementById('edit-fase').value;
+    t.priority = document.getElementById('edit-priority').value;
+    save(); renderAll(); showToast('Cambios guardados');
+  }
+  document.getElementById('modal').classList.remove('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+function populateSelects() {
+  const faseSelect = document.getElementById('new-task-fase');
+  const curFase = faseSelect.value;
+  faseSelect.innerHTML = '<option value="">Fase...</option>' +
+    FASES.map(f => `<option value="${f.id}" ${curFase === f.id ? 'selected' : ''}>${f.name.split('—')[0].trim()}</option>`).join('');
+
+  const assignSelect = document.getElementById('new-task-assignee');
+  const curAssign = assignSelect.value;
+  assignSelect.innerHTML = '<option value="">Asignar a...</option>' +
+    TEAM.map(m => `<option value="${m.id}" ${curAssign === m.id ? 'selected' : ''}>${m.emoji} ${m.name}</option>`).join('');
+
+  const editAssign = document.getElementById('edit-assignee');
+  const curEditAssign = editAssign.value;
+  editAssign.innerHTML = TEAM.map(m => `<option value="${m.id}" ${curEditAssign === m.id ? 'selected' : ''}>${m.emoji} ${m.name}</option>`).join('');
+
+  const editFase = document.getElementById('edit-fase');
+  const curEditFase = editFase.value;
+  editFase.innerHTML = FASES.map(f => `<option value="${f.id}" ${curEditFase === f.id ? 'selected' : ''}>${f.name}</option>`).join('');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+renderAll();
+</script>
+</body>
+</html>
